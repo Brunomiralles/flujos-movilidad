@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cómo se mueve España, municipio a municipio · Bruno Miralles Barba</title>
 <meta name="claude:search" content="Mapa interactivo de los flujos de viajes diarios entre municipios de España, a partir de datos de movilidad del MITMA de octubre de 2025. Se elige un municipio o se activan capitales de comunidad, de provincia y de comarca para ver los viajes que los conectan, con filtros por comunidad, umbral de viajes y día laborable o fin de semana. Mapa de flujos origen-destino con arcos o líneas de color amarillo a rojo oscuro.">
-<meta name="description" content="Atlas interactivo de los viajes diarios entre los municipios de España, con datos del MITMA. Desarrollado por Bruno Miralles Barba.">
+<meta name="description" content="Atlas interactivo de los viajes diarios entre los municipios de España, con datos del MITMA. Desarrollado por Bruno Miralles Barba. Disponible en castellano e inglés.">
 <meta name="author" content="Bruno Miralles Barba">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES"><meta property="og:locale:alternate" content="en_GB">
 <meta property="og:title" content="Cómo se mueve España, municipio a municipio">
-<meta property="og:description" content="Atlas interactivo de los viajes diarios entre los municipios de España, a partir de los datos de movilidad del MITMA (octubre de 2025).">
+<meta property="og:description" content="Atlas interactivo de los viajes diarios entre los municipios de España, a partir de los datos de movilidad del MITMA (octubre de 2025). En castellano e inglés.">
 <meta property="og:url" content="https://brunomiralles.github.io/flujos-movilidad/">
 <meta property="og:image" content="https://brunomiralles.github.io/flujos-movilidad/portada.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -30,11 +31,14 @@ button,input,select{font:inherit;color:inherit}
 <style>
 #app{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
 header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 24px;padding:14px 20px 12px;border-top:6px solid var(--ink);border-bottom:1.5px solid var(--ink)}
-header div{display:grid;gap:2px}
+header>div{display:grid;gap:2px}
 .kick{margin:0;font-size:13px;font-weight:800;color:var(--red)}
 h1{margin:0;font-size:clamp(22px,2.8vw,34px);line-height:1.05;font-weight:900;letter-spacing:-.02em}
 header p{margin:0;color:var(--mute);font-size:13px}
 header .src{text-align:end;max-width:420px}
+header>.hr{display:flex;flex-direction:row-reverse;align-items:flex-end;gap:18px}
+.seg.lang{width:auto}.seg.lang button{flex:none;min-height:32px;min-width:44px;font-size:13px;font-weight:800;padding:2px 10px}
+@media(max-width:760px){header>.hr{flex-direction:row;width:100%;justify-content:space-between}header .src{text-align:start}}
 aside{overflow-y:auto;border-right:1px solid var(--line);padding:14px 16px 28px}
 #mapwrap{position:relative;background:var(--sea)}
 #map{position:absolute;inset:0}
@@ -46,7 +50,7 @@ aside{overflow-y:auto;border-right:1px solid var(--line);padding:14px 16px 28px}
 }
 </style>
 <div id="app">
-<header><div><p class="kick">Atlas interactivo de movilidad</p><h1>Cómo se mueve España, municipio a municipio</h1></div><p class="src">Viajes diarios medios entre municipios y agrupaciones, semana del 13 al 19 de octubre de 2025. Fuente: MITMA, estudio de movilidad con big data.</p></header>
+<header><div><p class="kick" data-t="kick"></p><h1 data-t="h1"></h1></div><div class="hr"><div class="seg lang" id="lang" role="group" aria-label="Idioma / Language"><button data-v="es" aria-pressed="true">ES</button><button data-v="en" aria-pressed="false">EN</button></div><p class="src" data-t="src"></p></div></header>
 
 <style>
 section{padding:12px 0;border-bottom:1px solid var(--line)}
@@ -74,40 +78,40 @@ input[type=range]{width:100%;accent-color:var(--red);height:30px;margin:0}
 </style>
 <aside>
 <section>
- <h2>Elige un lugar</h2>
- <input type="search" id="q" list="zl" placeholder="Busca o haz clic en el mapa" autocomplete="off">
+ <h2 data-t="hPlace"></h2>
+ <input type="search" id="q" list="zl" data-tp="phSearch" autocomplete="off">
  <datalist id="zl"></datalist>
  <div id="info"></div>
 </section>
 <section>
- <h2>Cuándo</h2>
- <div class="seg" id="day"><button data-v="l" aria-pressed="true">Día laborable</button><button data-v="f" aria-pressed="false">Fin de semana</button></div>
- <div id="dirbox" hidden><h2 style="margin-top:12px">Sentido</h2>
- <div class="seg" id="dir"><button data-v="out" aria-pressed="false">Salidas</button><button data-v="in" aria-pressed="false">Llegadas</button><button data-v="both" aria-pressed="true">Ambos</button></div></div>
+ <h2 data-t="hWhen"></h2>
+ <div class="seg" id="day"><button data-v="l" aria-pressed="true" data-t="bLab"></button><button data-v="f" aria-pressed="false" data-t="bFin"></button></div>
+ <div id="dirbox" hidden><h2 style="margin-top:12px" data-t="hDir"></h2>
+ <div class="seg" id="dir"><button data-v="out" aria-pressed="false" data-t="bOut"></button><button data-v="in" aria-pressed="false" data-t="bIn"></button><button data-v="both" aria-pressed="true" data-t="bBoth"></button></div></div>
 </section>
 <section>
- <h2>Redes entre nodos</h2>
+ <h2 data-t="hNet"></h2>
  <div id="lays"></div>
- <p class="hint" id="layhint">Activa una o varias capas y el mapa dibuja cómo se conectan esos lugares entre sí.</p>
+ <p class="hint" id="layhint"></p>
 </section>
 <section>
- <h2>Filtros</h2>
- <select id="ccaa" aria-label="Comunidad autónoma"><option value="-1">Toda España</option></select>
- <div class="row" style="margin-top:12px"><label for="min">Flujos de al menos</label><b id="minv"></b></div>
+ <h2 data-t="hFilt"></h2>
+ <select id="ccaa" data-ta="aCcaa"></select>
+ <div class="row" style="margin-top:12px"><label for="min" data-t="lMin"></label><b id="minv"></b></div>
  <input type="range" id="min" min="0" max="12" step="1" value="4">
  <p class="hint" id="cnt"></p>
 </section>
 <section>
- <h2>Vista</h2>
- <div class="seg" id="sty"><button data-v="line" aria-pressed="true">Líneas</button><button data-v="arc" aria-pressed="false">Arcos 3D</button></div>
+ <h2 data-t="hView"></h2>
+ <div class="seg" id="sty"><button data-v="line" aria-pressed="true" data-t="bLine"></button><button data-v="arc" aria-pressed="false" data-t="bArc"></button></div>
  <div class="btns" style="margin-top:6px" id="go"></div>
 </section>
 <section>
- <h2>Leyenda · viajes al día</h2>
+ <h2 data-t="hLeg"></h2>
  <div id="legend"></div>
- <p class="hint">Media diaria de cada periodo. Solo se incluyen pares de zonas con al menos 5 viajes al día. Si hay demasiados flujos, se dibujan los 40.000 mayores. Los municipios pequeños vienen agrupados por el MITMA («agrupación»). Las zonas en rosa pálido no tienen datos esa semana. Francia y Portugal aparecen por zonas NUTS3. En las vistas de red, cada línea suma los dos sentidos.</p>
+ <p class="hint" data-t="legHint"></p>
 </section>
-<p class="credit">Desarrollado por Bruno Miralles Barba</p>
+<p class="credit" data-t="credit"></p>
 </aside>
 
 <style>
@@ -118,10 +122,10 @@ input[type=range]{width:100%;accent-color:var(--red);height:30px;margin:0}
 #mcredit{position:absolute;right:10px;bottom:6px;margin:0;font-size:11px;color:var(--mute);pointer-events:none}
 #tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;font-size:13px;line-height:1.35;max-width:280px;display:none;z-index:2}
 </style>
-<div id="mapwrap"><div id="map"></div><div id="status">Cargando mapa…</div><div id="tip"></div>
-<div id="mapui"><svg id="north" viewBox="0 0 24 34" width="20" height="28" aria-label="Norte"><text x="12" y="9" text-anchor="middle" font-size="9" font-weight="900" fill="currentColor">N</text><path d="M12 12 L18 32 L12 27 L6 32 Z" fill="currentColor"/></svg>
+<div id="mapwrap"><div id="map"></div><div id="status">Cargando mapa… · Loading map…</div><div id="tip"></div>
+<div id="mapui"><svg id="north" viewBox="0 0 24 34" width="20" height="28" data-ta="aNorth"><text x="12" y="9" text-anchor="middle" font-size="9" font-weight="900" fill="currentColor">N</text><path d="M12 12 L18 32 L12 27 L6 32 Z" fill="currentColor"/></svg>
 <div><div id="sbar"></div><span id="stxt"></span></div></div>
-<p id="mcredit">Bruno Miralles Barba · Datos: MITMA</p></div>
+<p id="mcredit" data-t="mcredit"></p></div>
 </div>
 
 <style>
@@ -156,14 +160,84 @@ input[type=range]{width:100%;accent-color:var(--red);height:30px;margin:0}
 const $ = s => document.querySelector(s);
 const status = $('#status');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = v => Math.round(v).toLocaleString('es-ES');
 
-if (!window.deck || !window.topojson) { status.textContent = 'No se ha podido cargar la librería del mapa. Revisa la conexión a internet.'; throw new Error('libs'); }
+if (!window.deck || !window.topojson) { status.textContent = 'No se ha podido cargar la librería del mapa. · The map library could not be loaded.'; throw new Error('libs'); }
 
 // ---------- datos
 const D = JSON.parse($('#dat').textContent);
 const T = JSON.parse($('#geo').textContent);
 const Z = D.zones, NZ = Z.length;
+const CCAA_EN = {'Andalucía': 'Andalusia', 'Aragón': 'Aragon', 'Canarias': 'Canary Islands', 'Castilla y León': 'Castile and León', 'Castilla-La Mancha': 'Castile-La Mancha',
+  'Cataluña': 'Catalonia', 'Comunitat Valenciana': 'Valencian Community', 'Illes Balears': 'Balearic Islands', 'Madrid': 'Community of Madrid', 'Murcia': 'Region of Murcia',
+  'Navarra': 'Navarre', 'País Vasco': 'Basque Country'};
+const I18N = {
+ es: {
+  kick: 'Atlas interactivo de movilidad', h1: 'Cómo se mueve España, municipio a municipio',
+  src: 'Viajes diarios medios entre municipios y agrupaciones, semana del 13 al 19 de octubre de 2025. Fuente: MITMA, estudio de movilidad con big data.',
+  title: 'Cómo se mueve España, municipio a municipio · Bruno Miralles Barba',
+  hPlace: 'Elige un lugar', phSearch: 'Busca o haz clic en el mapa', hWhen: 'Cuándo', bLab: 'Día laborable', bFin: 'Fin de semana',
+  hDir: 'Sentido', bOut: 'Salidas', bIn: 'Llegadas', bBoth: 'Ambos', hNet: 'Redes entre nodos', hFilt: 'Filtros', aCcaa: 'Comunidad autónoma', allSpain: 'Toda España',
+  lMin: 'Flujos de al menos', hView: 'Vista', bLine: 'Líneas', bArc: 'Arcos 3D', hLeg: 'Leyenda · viajes al día', aNorth: 'Norte',
+  legHint: 'Media diaria de cada periodo: los viajes de lunes a viernes divididos entre 5, y los de sábado y domingo entre 2. Solo se incluyen pares de zonas con al menos 5 viajes al día; si hay demasiados flujos, se dibujan los 40.000 mayores. Los municipios pequeños vienen agrupados por el MITMA («agrupación»). Las zonas en rosa pálido no tienen datos esa semana. Francia y Portugal aparecen por zonas NUTS3. En las vistas de red, cada línea suma los dos sentidos.',
+  credit: 'Desarrollado por Bruno Miralles Barba', mcredit: 'Bruno Miralles Barba · Datos: MITMA', libErr: 'No se ha podido cargar la librería del mapa. Revisa la conexión a internet.',
+  layCcaa: 'Capitales de comunidad autónoma', layProv: 'Capitales de provincia', layCom: 'Capitales de comarca (Cataluña)', layPol: 'Grandes polos (80 zonas con más viajes)',
+  oneCcaa: 'Capital de comunidad autónoma', oneProv: 'Capital de provincia', oneCom: 'Capital de comarca', onePol: 'Gran polo de movilidad',
+  less: 'Menos de', more: 'Más de', vEs: 'España', vCan: 'Canarias', vBal: 'Baleares', vCM: 'Ceuta y Melilla', vSel: 'Ajustar a la selección',
+  layHint: 'Activa una o varias capas y el mapa dibuja cómo se conectan esos lugares entre sí.',
+  layHintSel: 'Con un municipio seleccionado, los nodos solo se marcan. Quita la selección para ver la red entre ellos.',
+  perDay: 'viajes/día', cntCap: (n, c) => `${n} flujos superan el mínimo: se dibujan los ${c} mayores.`, cnt: n => `${n} flujos dibujados.`,
+  netOf: n => `Red entre ${n} nodos`, corr: 'Los grandes corredores del país', inR: r => ` en ${r}`, drawnTot: v => `: ${v} viajes/día en los flujos dibujados.`,
+  clickHint: 'Haz clic en cualquier zona para ver con quién se relaciona. Con Mayús o Ctrl + clic en una segunda zona, comparas los viajes entre las dos.',
+  capOf: c => ` · Capital de ${c}`, and: ' y ', incl: n => `Incluye ${n} municipios: `, both: 'Total en los dos sentidos',
+  pairHint: d => `Viajes/día de media (${d ? 'laborable' : 'fin de semana'}). Si un sentido sale 0, tiene menos de 5 viajes/día.`,
+  swap: 'Invertir', back: n => `Volver a ${n}`, clear: 'Quitar selección',
+  nd: 'El MITMA no publica viajes para esta zona en la semana del 13 al 19 de octubre de 2025, así que no tiene flujos.',
+  noFin: 'El MITMA no tiene datos de fin de semana para esta zona. Cambia a Día laborable.', onlyFin: 'El MITMA solo tiene datos de fin de semana para esta zona.',
+  kIn: 'Viajes internos', kOut: 'Salidas a otras zonas', kArr: 'Llegadas de otras zonas', kExt: 'Con el extranjero',
+  topOut: 'Principales destinos', topIn: 'Principales orígenes', topBoth: 'Principales relaciones (ida + vuelta)',
+  none: 'Ningún flujo llega al mínimo seleccionado. Bájalo en Filtros para ver las relaciones más pequeñas.',
+  relHint: 'Haz clic en una relación para ver los dos sentidos. Las 15 principales se dibujan siempre, aunque no lleguen al mínimo.',
+  muni: n => ` · ${n} municipios`, tipNd: 'Sin datos del MITMA esta semana', tipWith: (v, n) => `${v} viajes/día con ${n}`, tipOut: v => `${v} salidas/día a otras zonas`,
+  group: '(agrupación)', zone: 'zona',
+  places: ['Portugal', 'Francia', 'Marruecos', 'Argelia', 'Italia', 'Andorra', 'Gibraltar', 'Túnez', 'Océano Atlántico', 'Mar Mediterráneo', 'Mar Cantábrico', 'Mar de Alborán'],
+ },
+ en: {
+  kick: 'Interactive mobility atlas', h1: 'How Spain moves, town by town',
+  src: 'Average daily trips between municipalities and municipal groups, week of 13–19 October 2025. Source: MITMA (Spanish Ministry of Transport) big data mobility study.',
+  title: 'How Spain moves, town by town · Bruno Miralles Barba',
+  hPlace: 'Choose a place', phSearch: 'Search or click on the map', hWhen: 'When', bLab: 'Weekday', bFin: 'Weekend',
+  hDir: 'Direction', bOut: 'Outbound', bIn: 'Inbound', bBoth: 'Both', hNet: 'Networks between nodes', hFilt: 'Filters', aCcaa: 'Autonomous community', allSpain: 'All of Spain',
+  lMin: 'Flows of at least', hView: 'View', bLine: 'Lines', bArc: '3D arcs', hLeg: 'Legend · trips per day', aNorth: 'North',
+  legHint: 'Daily average for each period: Monday to Friday trips divided by 5, and Saturday and Sunday trips divided by 2. Only pairs of zones with at least 5 trips a day are included; if there are too many flows, the 40,000 largest are drawn. Small municipalities are grouped by MITMA ("group"). Zones in pale pink have no data that week. France and Portugal appear as NUTS3 zones. In network views, each line adds up both directions.',
+  credit: 'Developed by Bruno Miralles Barba', mcredit: 'Bruno Miralles Barba · Data: MITMA', libErr: 'The map library could not be loaded. Check your internet connection.',
+  layCcaa: 'Regional capitals', layProv: 'Provincial capitals', layCom: 'County capitals (Catalonia)', layPol: 'Major hubs (80 zones with most trips)',
+  oneCcaa: 'Regional capital', oneProv: 'Provincial capital', oneCom: 'County capital', onePol: 'Major mobility hub',
+  less: 'Less than', more: 'More than', vEs: 'Spain', vCan: 'Canary Islands', vBal: 'Balearic Islands', vCM: 'Ceuta and Melilla', vSel: 'Zoom to selection',
+  layHint: 'Turn on one or more layers and the map draws how those places connect with each other.',
+  layHintSel: 'While a place is selected, nodes are only marked. Clear the selection to see the network between them.',
+  perDay: 'trips/day', cntCap: (n, c) => `${n} flows reach the minimum: the ${c} largest are drawn.`, cnt: n => `${n} flows drawn.`,
+  netOf: n => `Network of ${n} nodes`, corr: "The country's main corridors", inR: r => ` in ${r}`, drawnTot: v => `: ${v} trips/day in the flows drawn.`,
+  clickHint: 'Click any zone to see where its trips go. Shift or Ctrl + click a second zone to compare the trips between the two.',
+  capOf: c => ` · Capital of ${c}`, and: ' and ', incl: n => `Includes ${n} municipalities: `, both: 'Total in both directions',
+  pairHint: d => `Average trips per day (${d ? 'weekday' : 'weekend'}). If a direction shows 0, it has fewer than 5 trips a day.`,
+  swap: 'Swap', back: n => `Back to ${n}`, clear: 'Clear selection',
+  nd: 'MITMA publishes no trips for this zone for the week of 13–19 October 2025, so it has no flows.',
+  noFin: 'MITMA has no weekend data for this zone. Switch to Weekday.', onlyFin: 'MITMA only has weekend data for this zone.',
+  kIn: 'Trips within the zone', kOut: 'Trips to other zones', kArr: 'Trips from other zones', kExt: 'To and from abroad',
+  topOut: 'Main destinations', topIn: 'Main origins', topBoth: 'Main connections (both ways)',
+  none: 'No flow reaches the selected minimum. Lower it under Filters to see smaller connections.',
+  relHint: 'Click a connection to see both directions. The top 15 are always drawn, even below the minimum.',
+  muni: n => ` · ${n} municipalities`, tipNd: 'No MITMA data this week', tipWith: (v, n) => `${v} trips/day with ${n}`, tipOut: v => `${v} trips/day to other zones`,
+  group: '(group)', zone: 'zone',
+  places: ['Portugal', 'France', 'Morocco', 'Algeria', 'Italy', 'Andorra', 'Gibraltar', 'Tunisia', 'Atlantic Ocean', 'Mediterranean Sea', 'Cantabrian Sea', 'Alboran Sea'],
+ },
+};
+let LANG = location.hash === '#en' ? 'en' : 'es';
+const t = (k, ...a) => { const v = I18N[LANG][k]; return typeof v === 'function' ? v(...a) : v; };
+const fmt = v => Math.round(v).toLocaleString(LANG === 'en' ? 'en-GB' : 'es-ES');
+const ccaaName = c => LANG === 'en' ? (CCAA_EN[D.ccaa[c]] || D.ccaa[c]) : D.ccaa[c];
+const zn = i => LANG === 'en' ? Z[i].n.replace(' (agrupación)', ' (group)').replace(/^Francia · zona/, 'France · zone').replace(/^Portugal · zona/, 'Portugal · zone') : Z[i].n;
+
 const idIndex = new Map(Z.map((z, i) => [z.id, i]));
 const dec = (b, Ty) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Ty(u.buffer); };
 const NF = D.flows.n, FO = dec(D.flows.o, Uint16Array), FD = dec(D.flows.d, Uint16Array), FL = dec(D.flows.l, Uint32Array), FW = dec(D.flows.f, Uint32Array);
@@ -177,13 +251,12 @@ for (const f of zf) f.i = idIndex.get(f.properties.id);
 const W = JSON.parse($('#world').textContent);
 const world = topojson.feature(W, W.objects.countries).features;
 const BORDER = JSON.parse($('#border').textContent);
-const PLACES = [['Portugal', -8.1, 39.7, 13], ['Francia', 2.4, 46.4, 15], ['Marruecos', -6.3, 32.2, 15], ['Argelia', 2.6, 30.2, 15],
-  ['Italia', 12.6, 42.6, 13], ['Andorra', 1.55, 42.75, 10], ['Gibraltar', -5.35, 36.0, 10], ['Túnez', 9.3, 34.2, 12],
-  ['Océano Atlántico', -14.5, 41.5, 14], ['Mar Mediterráneo', 5.5, 37.4, 14], ['Mar Cantábrico', -5.2, 44.4, 12], ['Mar de Alborán', -3.6, 35.75, 11]];
+const PLACES = [[-8.1, 39.7, 13], [2.4, 46.4, 15], [-6.3, 32.2, 15], [2.6, 30.2, 15], [12.6, 42.6, 13], [1.55, 42.75, 10], [-5.35, 36.0, 10], [9.3, 34.2, 12],
+  [-14.5, 41.5, 14], [5.5, 37.4, 14], [-5.2, 44.4, 12], [-3.6, 35.75, 11]].map((p, i) => ({x: p[0], y: p[1], s: p[2], i}));
 const provF = topojson.mesh(T, T.objects.prov, (a, b) => a !== b);
 const ccaaF = topojson.mesh(T, T.objects.ccaa, (a, b) => a !== b);
 const pos = i => [Z[i].x, Z[i].y];
-const provName = p => D.prov[p] || p;
+const provName = p => LANG === 'en' && p === 'FR' ? 'France' : (D.prov[p] || p);
 
 // ---------- estado
 const MINS = [5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000];
@@ -191,10 +264,10 @@ const CAP = 40000;
 const S = {day: 'l', dir: 'both', sel: null, sel2: null, lays: new Set(), ccaa: -1, min: 500, sty: 'line'};
 let total = 0;
 const LAYS = [
-  {k: 'ccaa', t: 'Capitales de comunidad autónoma', c: [17, 17, 17], r: 7},
-  {k: 'prov', t: 'Capitales de provincia', c: [228, 0, 43], r: 6},
-  {k: 'comarca', t: 'Capitales de comarca (Cataluña)', c: [37, 99, 235], r: 5},
-  {k: 'polos', t: 'Grandes polos (80 zonas con más viajes)', c: [120, 120, 120], r: 5},
+  {k: 'ccaa', t: 'layCcaa', o: 'oneCcaa', c: [17, 17, 17], r: 7},
+  {k: 'prov', t: 'layProv', o: 'oneProv', c: [228, 0, 43], r: 6},
+  {k: 'comarca', t: 'layCom', o: 'oneCom', c: [37, 99, 235], r: 5},
+  {k: 'polos', t: 'layPol', o: 'onePol', c: [120, 120, 120], r: 5},
 ];
 const CUTS = [500, 2500, 10000, 50000];
 const COLS = [[250, 204, 21], [245, 158, 11], [234, 88, 12], [200, 30, 30], [107, 15, 15]];
@@ -271,7 +344,7 @@ function layers() {
     getLineColor: [...edge, 255], getLineWidth: 0.6, lineWidthUnits: 'pixels',
     updateTriggers: {getFillColor: [S.sel, S.sel2, zoneFill, hover, S.ccaa, dark]},
   }));
-  L.push(new deck.TextLayer({id: 'places', data: PLACES, getPosition: d => [d[1], d[2]], getText: d => d[0], getSize: d => d[3],
+  L.push(new deck.TextLayer({id: 'places', data: PLACES, getPosition: d => [d.x, d.y], getText: d => t('places')[d.i], getSize: d => d.s, updateTriggers: {getText: LANG},
     getColor: dark ? [130, 130, 130] : [125, 125, 125], fontFamily: '"Nunito Sans", system-ui, sans-serif', fontWeight: 500, characterSet: 'auto',
     fontSettings: {sdf: true}, outlineWidth: 2, outlineColor: [...sea, 255]}));
   L.push(new deck.GeoJsonLayer({id: 'prov', data: provF, stroked: true, filled: false, getLineColor: dark ? [75, 75, 75] : [190, 190, 190], getLineWidth: 0.8, lineWidthUnits: 'pixels'}));
@@ -294,7 +367,7 @@ function layers() {
   if (S.sel !== null && S.sel2 === null) items.slice(0, 10).forEach(e => lab.set(e.o === S.sel ? e.d : e.o, 12));
   for (const i of sel) lab.set(i, 14);
   L.push(new deck.TextLayer({id: 'labels', data: [...lab].map(([i, s]) => ({i, s})), getPosition: d => pos(d.i), getText: d => shortName(d.i), getSize: d => d.s,
-    getColor: [...ink, 255], fontFamily: '"Nunito Sans", system-ui, sans-serif', fontWeight: 700, characterSet: 'auto', getPixelOffset: [0, -12],
+    getColor: [...ink, 255], fontFamily: '"Nunito Sans", system-ui, sans-serif', fontWeight: 700, characterSet: 'auto', getPixelOffset: [0, -12], updateTriggers: {getText: LANG},
     outlineWidth: 3, outlineColor: [...rgb('var(--bg)'), 255], fontSettings: {sdf: true}, getTextAnchor: 'middle', getAlignmentBaseline: 'bottom'}));
   return L;
 }
@@ -305,23 +378,32 @@ function mapUI() {
   $('#stxt').textContent = best >= 1000 ? fmt(best / 1000) + ' km' : fmt(best) + ' m';
   $('#north').style.transform = `rotate(${-(vs.bearing || 0)}deg)`;
 }
-const shortName = i => Z[i].n.replace(' (agrupación)', '*');
+const shortName = i => zn(i).replace(/ \((agrupación|group)\)/, '*');
 
 // ---------- interfaz
-const lg = $('#legend');
-lg.innerHTML = '<div class="lg">' + ['Menos de 500', '500 – 2.500', '2.500 – 10.000', '10.000 – 50.000', 'Más de 50.000'].map((t, i) =>
-  `<i style="height:${Math.max(3, WID[i])}px;background:rgb(${COLS[i]})"></i><span>${t}</span>`).join('') + '</div>';
-$('#lays').innerHTML = LAYS.map(l => `<label class="chk"><input type="checkbox" data-k="${l.k}"><i style="background:rgb(${l.c})"></i>${l.t}<small>${new Set(D.layers[l.k]).size}</small></label>`).join('');
-$('#ccaa').insertAdjacentHTML('beforeend', D.ccaa.map((c, i) => `<option value="${i}">${esc(c)}</option>`).join(''));
-const labelOf = i => `${Z[i].n} · ${provName(Z[i].p)}`;
-const byLabel = new Map(Z.map((z, i) => [labelOf(i), i]));
-Z.forEach((z, i) => { for (const m of z.m) { const k = `${m} → ${z.n} · ${provName(z.p)}`; if (!byLabel.has(k)) byLabel.set(k, i); } });
-$('#zl').innerHTML = [...byLabel.keys()].map(k => `<option value="${esc(k)}">`).join('');
 const VIEWS = [
-  {t: 'España', b: [[-9.6, 35.8], [4.4, 43.9]]}, {t: 'Canarias', b: [[-18.2, 27.6], [-13.3, 29.5]]},
-  {t: 'Baleares', b: [[1.1, 38.6], [4.4, 40.1]]}, {t: 'Ceuta y Melilla', b: [[-5.5, 35.1], [-2.8, 36.0]]},
+  {t: 'vEs', b: [[-9.6, 35.8], [4.4, 43.9]]}, {t: 'vCan', b: [[-18.2, 27.6], [-13.3, 29.5]]},
+  {t: 'vBal', b: [[1.1, 38.6], [4.4, 40.1]]}, {t: 'vCM', b: [[-5.5, 35.1], [-2.8, 36.0]]},
 ];
-$('#go').innerHTML = VIEWS.map((v, i) => `<button data-i="${i}">${v.t}</button>`).join('') + '<button data-i="sel">Ajustar a la selección</button>';
+const labelOf = i => `${zn(i)} · ${provName(Z[i].p)}`;
+let byLabel = new Map();
+function buildUI() {
+  document.documentElement.lang = LANG; document.title = t('title');
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll('[data-tp]').forEach(e => { e.placeholder = t(e.dataset.tp); });
+  document.querySelectorAll('[data-ta]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.ta)); });
+  syncSeg('#lang', LANG);
+  $('#legend').innerHTML = '<div class="lg">' + [`${t('less')} ${fmt(500)}`, `${fmt(500)} – ${fmt(2500)}`, `${fmt(2500)} – ${fmt(10000)}`, `${fmt(10000)} – ${fmt(50000)}`, `${t('more')} ${fmt(50000)}`].map((x, i) =>
+    `<i style="height:${Math.max(3, WID[i])}px;background:rgb(${COLS[i]})"></i><span>${x}</span>`).join('') + '</div>';
+  $('#lays').innerHTML = LAYS.map(l => `<label class="chk"><input type="checkbox" data-k="${l.k}"${S.lays.has(l.k) ? ' checked' : ''}><i style="background:rgb(${l.c})"></i>${t(l.t)}<small>${new Set(D.layers[l.k]).size}</small></label>`).join('');
+  $('#ccaa').innerHTML = `<option value="-1">${t('allSpain')}</option>` + D.ccaa.map((c, i) => `<option value="${i}">${esc(ccaaName(i))}</option>`).join('');
+  $('#ccaa').value = S.ccaa;
+  byLabel = new Map(Z.map((z, i) => [labelOf(i), i]));
+  Z.forEach((z, i) => { for (const m of z.m) { const k = `${m} → ${zn(i)} · ${provName(z.p)}`; if (!byLabel.has(k)) byLabel.set(k, i); } });
+  $('#zl').innerHTML = [...byLabel.keys()].map(k => `<option value="${esc(k)}">`).join('');
+  $('#q').value = S.sel !== null ? labelOf(S.sel) : '';
+  $('#go').innerHTML = VIEWS.map((v, i) => `<button data-i="${i}">${t(v.t)}</button>`).join('') + `<button data-i="sel">${t('vSel')}</button>`;
+}
 
 function seg(id, key) {
   const el = $(id);
@@ -329,6 +411,12 @@ function seg(id, key) {
 }
 const syncSeg = (id, v) => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
 seg('#day', 'day'); seg('#dir', 'dir'); seg('#sty', 'sty');
+$('#lang').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.v === LANG) return;
+  LANG = b.dataset.v;
+  try { history.replaceState(null, '', LANG === 'en' ? '#en' : location.pathname + location.search); } catch (err) {}
+  buildUI(); render(); mapUI();
+});
 $('#sty').addEventListener('click', () => deckgl.setProps({initialViewState: {...vs, pitch: S.sty === 'arc' ? 40 : 0, transitionDuration: 500}}));
 $('#lays').addEventListener('change', e => { const k = e.target.dataset.k; e.target.checked ? S.lays.add(k) : S.lays.delete(k); render(); });
 $('#ccaa').addEventListener('change', e => { S.ccaa = +e.target.value; render(); if (S.ccaa >= 0) fit(Z.map((z, i) => i).filter(i => Z[i].c === S.ccaa)); });
@@ -372,44 +460,43 @@ function info() {
   if (S.sel === null) {
     const nodes = activeNodes();
     const tot = items.reduce((s, e) => s + e.v, 0);
-    box.innerHTML = `<p class="hint">${nodes ? `Red entre ${nodes.size} nodos` : 'Los grandes corredores del país'}${S.ccaa >= 0 ? ' en ' + esc(D.ccaa[S.ccaa]) : ''}: ${fmt(tot)} viajes/día en los flujos dibujados.</p>
-      <p class="hint">Haz clic en cualquier zona para ver con quién se relaciona. Con Mayús o Ctrl + clic en una segunda zona, comparas los viajes entre las dos.</p>`;
+    box.innerHTML = `<p class="hint">${nodes ? t('netOf', nodes.size) : t('corr')}${S.ccaa >= 0 ? esc(t('inR', ccaaName(S.ccaa))) : ''}${t('drawnTot', fmt(tot))}</p>
+      <p class="hint">${t('clickHint')}</p>`;
     return;
   }
   const z = Z[S.sel], d = S.day === 'l';
-  const head = `<div class="zn">${esc(z.n)}</div><div class="zs">${esc(provName(z.p))}${z.c >= 0 ? ' · ' + esc(D.ccaa[z.c]) : ''}${z.k ? ' · Capital de ' + esc(z.k.join(' y ')) : ''}</div>
-    ${z.m.length ? `<div class="mem">Incluye ${z.m.length} municipios: ${esc(z.m.join(', '))}</div>` : ''}`;
+  const head = `<div class="zn">${esc(zn(S.sel))}</div><div class="zs">${esc(provName(z.p))}${z.c >= 0 ? ' · ' + esc(ccaaName(z.c)) : ''}${z.k ? esc(t('capOf', z.k.join(t('and')))) : ''}</div>
+    ${z.m.length ? `<div class="mem">${t('incl', z.m.length)}${esc(z.m.join(', '))}</div>` : ''}`;
   if (S.sel2 !== null) {
-    const b = Z[S.sel2], ab = pv(S.sel, S.sel2), ba = pv(S.sel2, S.sel);
-    box.innerHTML = head + `<div class="pair"><div><span>${esc(z.n)} → ${esc(b.n)}</span><b>${fmt(ab)}</b></div>
-      <div><span>${esc(b.n)} → ${esc(z.n)}</span><b>${fmt(ba)}</b></div><div><span><b>Total en los dos sentidos</b></span><b>${fmt(ab + ba)}</b></div></div>
-      <p class="hint">Viajes/día de media (${d ? 'laborable' : 'fin de semana'}). Si un sentido sale 0, tiene menos de 5 viajes/día.</p>
-      <div class="btns"><button data-a="swap">Invertir</button><button data-a="unpair">Volver a ${esc(z.n)}</button><button data-a="clear">Quitar selección</button></div>`;
+    const na = esc(zn(S.sel)), nb = esc(zn(S.sel2)), ab = pv(S.sel, S.sel2), ba = pv(S.sel2, S.sel);
+    box.innerHTML = head + `<div class="pair"><div><span>${na} → ${nb}</span><b>${fmt(ab)}</b></div>
+      <div><span>${nb} → ${na}</span><b>${fmt(ba)}</b></div><div><span><b>${t('both')}</b></span><b>${fmt(ab + ba)}</b></div></div>
+      <p class="hint">${t('pairHint', d)}</p>
+      <div class="btns"><button data-a="swap">${t('swap')}</button><button data-a="unpair">${esc(t('back', zn(S.sel)))}</button><button data-a="clear">${t('clear')}</button></div>`;
     return;
   }
-  if (z.nd) { box.innerHTML = head + `<p class="hint" style="color:var(--ink)">El MITMA no publica viajes para esta zona en la semana del 13 al 19 de octubre de 2025, así que no tiene flujos.</p><div class="btns" style="margin-top:8px"><button data-a="clear">Quitar selección</button></div>`; return; }
-  const gap = !d && !z.iF && !z.oF && (z.il || z.ol) ? '<p class="hint" style="color:var(--ink)">El MITMA no tiene datos de fin de semana para esta zona. Cambia a Día laborable.</p>' : d && !z.il && !z.ol && (z.iF || z.oF) ? '<p class="hint" style="color:var(--ink)">El MITMA solo tiene datos de fin de semana para esta zona.</p>' : '';
-  const k = [[d ? z.il : z.iF, 'Viajes internos'], [d ? z.ol : z.oF, 'Salidas a otras zonas'], [d ? z.al : z.aF, 'Llegadas de otras zonas'], [d ? z.xl : z.xF, 'Con el extranjero']];
+  if (z.nd) { box.innerHTML = head + `<p class="hint" style="color:var(--ink)">${t('nd')}</p><div class="btns" style="margin-top:8px"><button data-a="clear">${t('clear')}</button></div>`; return; }
+  const gap = !d && !z.iF && !z.oF && (z.il || z.ol) ? `<p class="hint" style="color:var(--ink)">${t('noFin')}</p>` : d && !z.il && !z.ol && (z.iF || z.oF) ? `<p class="hint" style="color:var(--ink)">${t('onlyFin')}</p>` : '';
+  const k = [[d ? z.il : z.iF, t('kIn')], [d ? z.ol : z.oF, t('kOut')], [d ? z.al : z.aF, t('kArr')], [d ? z.xl : z.xF, t('kExt')]];
   const top = items.slice(0, 15), mx = top.length ? top[0].v : 1;
-  const lbl = {out: 'Principales destinos', in: 'Principales orígenes', both: 'Principales relaciones (ida + vuelta)'}[S.dir];
+  const lbl = t({out: 'topOut', in: 'topIn', both: 'topBoth'}[S.dir]);
   box.innerHTML = head + gap + `<div class="kpis">${k.map(([v, t]) => `<div><b>${fmt(v)}</b><span>${t}</span></div>`).join('')}</div>
     <h2>${lbl}</h2><div class="top">${top.map(e => { const o = e.o === S.sel ? e.d : e.o;
-      return `<button data-z="${o}"><span class="nm">${esc(Z[o].n)}</span><span class="v">${fmt(e.v)}</span><span class="bar"><i style="width:${(e.v / mx * 100).toFixed(1)}%;background:rgb(${COLS[cls(e.v)]})"></i></span></button>`; }).join('') || '<p class="hint">Ningún flujo llega al mínimo seleccionado. Bájalo en Filtros para ver las relaciones más pequeñas.</p>'}</div>
-    <p class="hint">Haz clic en una relación para ver los dos sentidos. Las 15 principales se dibujan siempre, aunque no lleguen al mínimo.</p>
-    <div class="btns" style="margin-top:8px"><button data-a="clear">Quitar selección</button></div>`;
+      return `<button data-z="${o}"><span class="nm">${esc(zn(o))}</span><span class="v">${fmt(e.v)}</span><span class="bar"><i style="width:${(e.v / mx * 100).toFixed(1)}%;background:rgb(${COLS[cls(e.v)]})"></i></span></button>`; }).join('') || `<p class="hint">${t('none')}</p>`}</div>
+    <p class="hint">${t('relHint')}</p>
+    <div class="btns" style="margin-top:8px"><button data-a="clear">${t('clear')}</button></div>`;
 }
 
 function render() {
   syncSeg('#day', S.day); syncSeg('#dir', S.dir); syncSeg('#sty', S.sty);
   $('#dirbox').hidden = S.sel === null || S.sel2 !== null;
-  $('#minv').textContent = fmt(S.min) + ' viajes/día';
+  $('#minv').textContent = fmt(S.min) + ' ' + t('perDay');
   $('#layhint').hidden = S.lays.size > 0 && S.sel === null;
-  if (S.lays.size && S.sel !== null) $('#layhint').textContent = 'Con un municipio seleccionado, los nodos solo se marcan. Quita la selección para ver la red entre ellos.';
-  else $('#layhint').textContent = 'Activa una o varias capas y el mapa dibuja cómo se conectan esos lugares entre sí.';
+  $('#layhint').textContent = t(S.lays.size && S.sel !== null ? 'layHintSel' : 'layHint');
   items = compute();
   zoneFill = new Map();
   if (S.sel !== null && S.sel2 === null) for (const e of items) zoneFill.set(e.o === S.sel ? e.d : e.o, e.v);
-  $('#cnt').textContent = total > CAP ? `${fmt(total)} flujos superan el mínimo: se dibujan los ${fmt(CAP)} mayores.` : `${fmt(total)} flujos dibujados.`;
+  $('#cnt').textContent = total > CAP ? t('cntCap', fmt(total), fmt(CAP)) : t('cnt', fmt(total));
   info();
   if (deckgl) deckgl.setProps({layers: layers()});
   status.style.display = 'none';
@@ -420,10 +507,10 @@ function tooltip({x, y, object, layer}) {
   let h = '';
   if (object && layer) {
     if (layer.id === 'zonas') { const z = Z[object.i]; const v = zoneFill.get(object.i);
-      h = `<b>${esc(z.n)}</b><br>${esc(provName(z.p))}${z.m.length ? ` · ${z.m.length} municipios` : ''}${z.nd ? '<br>Sin datos del MITMA esta semana' : v !== undefined ? `<br>${fmt(v)} viajes/día con ${esc(Z[S.sel].n)}` : `<br>${fmt(S.day === 'l' ? z.ol : z.oF)} salidas/día a otras zonas`}`; }
-    else if (layer.id === 'nodes') { const z = Z[object.i]; h = `<b>${esc(z.n)}</b><br>${esc(object.l.t.replace(/s?\s*\(.*\)|s$/, ''))}${z.k ? ': ' + esc(z.k.join(', ')) : ''}`; }
+      h = `<b>${esc(zn(object.i))}</b><br>${esc(provName(z.p))}${z.m.length ? t('muni', z.m.length) : ''}<br>${z.nd ? t('tipNd') : v !== undefined ? esc(t('tipWith', fmt(v), zn(S.sel))) : t('tipOut', fmt(S.day === 'l' ? z.ol : z.oF))}`; }
+    else if (layer.id === 'nodes') { const z = Z[object.i]; h = `<b>${esc(zn(object.i))}</b><br>${t(object.l.o)}${z.k && object.l.k === 'comarca' ? ': ' + esc(z.k.join(', ')) : ''}`; }
     else { const a = object.o, b = object.d;
-      h = `<b>${esc(Z[a].n)} ↔ ${esc(Z[b].n)}</b><br>${esc(Z[a].n)} → ${fmt(pv(a, b))}<br>${esc(Z[b].n)} → ${fmt(pv(b, a))}`; }
+      h = `<b>${esc(zn(a))} ↔ ${esc(zn(b))}</b><br>${esc(zn(a))} → ${fmt(pv(a, b))}<br>${esc(zn(b))} → ${fmt(pv(b, a))}`; }
   }
   if (!h) { tip.style.display = 'none'; return; }
   tip.innerHTML = h; tip.style.display = 'block';
@@ -455,6 +542,7 @@ new ResizeObserver(() => deckgl.setProps({width: '100%', height: '100%'})).obser
 new MutationObserver(() => deckgl.setProps({layers: layers()})).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => deckgl.setProps({layers: layers()}));
 $('#min').value = MINS.indexOf(S.min);
+buildUI();
 render();
 requestAnimationFrame(() => { fly(VIEWS[0].b, {transitionDuration: 0}); mapUI(); });
 if (document.fonts) document.fonts.load('700 12px "Nunito Sans"').then(() => deckgl.setProps({layers: layers()})).catch(() => {});
